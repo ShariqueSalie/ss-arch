@@ -15,9 +15,28 @@ if [[ -z "$repo" || -z "$old" || -z "$new" || ! -d "$repo" ]]; then
     exit 2
 fi
 
-profile="${SAL1E_PROFILE_DIR:-$HOME/.mydotfiles/com.sali3.dotfiles}"
-profile_id="${SAL1E_PROFILE_ID:-com.sali3.dotfiles}"
-subdir="dotfiles"
+profile="${SAL1E_PROFILE_DIR:-$HOME/.mydotfiles/com.sal1e.dotfiles.stable}"
+profile_id="${SAL1E_PROFILE_ID:-com.sal1e.dotfiles}"
+# ss-arch keeps configs at the repo root; older dotfiles repos used dotfiles/.
+if [[ -d "$repo/dotfiles" ]]; then
+    subdir="dotfiles"
+    src_prefix="$repo/$subdir"
+    dest_prefix="$profile"
+    pathspec=("$subdir")
+else
+    subdir=""
+    src_prefix="$repo"
+    dest_prefix="$profile/.config"
+    pathspec=()
+fi
+
+to_rel() {
+    if [[ -n "$subdir" ]]; then
+        printf '%s' "${1#"$subdir"/}"
+    else
+        printf '%s' "$1"
+    fi
+}
 
 if [[ ! -d "$profile" ]]; then
     echo "Live profile not found: $profile" >&2
@@ -38,10 +57,10 @@ changed=()
 removed=()
 while IFS= read -r -d '' path; do
     changed+=("$path")
-done < <(git -C "$repo" diff --name-only -z --diff-filter=ACMRTUXB "$old" "$new" -- "$subdir")
+done < <(git -C "$repo" diff --name-only -z --diff-filter=ACMRTUXB "$old" "$new" -- "${pathspec[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
 while IFS= read -r -d '' path; do
     removed+=("$path")
-done < <(git -C "$repo" diff --name-only -z --diff-filter=D "$old" "$new" -- "$subdir")
+done < <(git -C "$repo" diff --name-only -z --diff-filter=D "$old" "$new" -- "${pathspec[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
 
 if [[ ${#changed[@]} -eq 0 && ${#removed[@]} -eq 0 ]]; then
     echo "No live config files changed in this pull (only repo/misc files)."
@@ -50,7 +69,7 @@ fi
 
 echo "Dotfiles pull changed these live config files:"
 for path in "${changed[@]}"; do
-    rel=${path#"$subdir"/}
+    rel=$(to_rel "$path")
     if [[ -n "${protected[$rel]:-}" ]]; then
         printf '  ! %s  (local setting - old copy will be backed up)\n' "$rel"
     else
@@ -58,7 +77,7 @@ for path in "${changed[@]}"; do
     fi
 done
 for path in "${removed[@]}"; do
-    rel=${path#"$subdir"/}
+    rel=$(to_rel "$path")
     printf '  - %s  (removed upstream)\n' "$rel"
 done
 echo
@@ -72,7 +91,7 @@ case "$answer" in
     [Yy]*) ;;
     *)
         echo "Skipped. Your live profile was not changed."
-        echo "The pull is still in ~/dotfiles; you can apply it later by"
+        echo "The pull is still in $repo; you can apply it later by"
         echo "copying the listed files (or re-running this helper)."
         exit 0
         ;;
@@ -84,20 +103,20 @@ mkdir -p "$backup"
 applied=0
 
 for path in "${changed[@]}"; do
-    rel=${path#"$subdir"/}
-    dest="$profile/$rel"
+    rel=$(to_rel "$path")
+    dest="$dest_prefix/$rel"
     if [[ -e "$dest" || -L "$dest" ]]; then
         mkdir -p "$backup/$(dirname "$rel")"
         cp -a -- "$dest" "$backup/$rel"
     fi
     mkdir -p "$(dirname "$dest")"
-    cp -a -- "$repo/$subdir/$rel" "$dest"
+    cp -a -- "$src_prefix/$rel" "$dest"
     applied=$((applied + 1))
 done
 
 for path in "${removed[@]}"; do
-    rel=${path#"$subdir"/}
-    dest="$profile/$rel"
+    rel=$(to_rel "$path")
+    dest="$dest_prefix/$rel"
     if [[ -e "$dest" || -L "$dest" ]]; then
         mkdir -p "$backup/$(dirname "$rel")"
         cp -a -- "$dest" "$backup/$rel"
