@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Salie Utils
-Exec=/usr/local/bin/salieos-util-autostart
+Exec=/home/ss1/.local/bin/salieos-utils
 Icon=salieos
 Terminal=false
 Categories=System;

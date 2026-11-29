@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+"""Launch SalieOS Utils using the SalieOS S mark in the Welcome header."""
+import sys
+from pathlib import Path
+
+from PySide6.QtGui import QIcon
+
+sys.path.insert(0, "/usr/lib/enigmars-utils")
+
+import enigmars_util.paths as paths
+
+S_ICON = Path("/usr/share/icons/SalieOS/scalable/apps/salieos.svg")
+
+# The bundled app prefers the Enigmars E logo. Override every lookup point and
+# the header widget itself so the Welcome screen uses the SalieOS S mark.
+paths.icon_path = lambda: S_ICON
+
+import enigmars_util.app as app
+import enigmars_util.ui.pages.home as home
+
+app.icon_path = paths.icon_path
+home.icon_path = paths.icon_path
+
+
+def _salie_set_logo(self, profile):
+    del profile
+    self.logo.setPixmap(QIcon(str(S_ICON)).pixmap(home.LOGO_SIZE, home.LOGO_SIZE))
+
+
+home.HomePage._set_logo = _salie_set_logo
+
+from enigmars_util.app import main
+
+raise SystemExit(main())

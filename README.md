@@ -5,6 +5,7 @@ Active Hyprland desktop dotfiles from the SAL1E setup on this machine.
 Contents mirror `~/.config`:
 
 - `applications/`, `autostart/`, `Desktop/` — Desktop entries (including Salie Utils)
+- `bin/` — User launchers that apply the SalieOS S icon in Utils
 - `hypr/` — Hyprland config, keybinds, window rules, scripts
 - `waybar/` — Waybar themes, modules and assets
 - `rofi/` — Rofi launcher menus
