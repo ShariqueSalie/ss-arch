@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+"""Run App Track with a Hyprland-native focused-window backend."""
+import asyncio
+import json
+import logging
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/app-track")
+
+import app_track.backends as backends
+from app_track.backends import NONE, WindowInfo, normalize_app_id
+
+log = logging.getLogger("app_track.hyprland")
+
+
+def _hypr_active():
+    try:
+        proc = subprocess.run(
+            ["hyprctl", "activewindow", "-j"],
+            capture_output=True,
+            text=True,
+            timeout=0.5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return {}
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _hyprland_poll(self):
+    del self
+    data = _hypr_active()
+    if not data or not data.get("mapped", True) or data.get("hidden"):
+        return NONE
+    wm_class = str(data.get("class") or data.get("initialClass") or data.get("appid") or "")
+    title = str(data.get("title") or "")
+    pid = int(data.get("pid") or 0)
+    return WindowInfo(normalize_app_id(wm_class), title, wm_class, pid, "normal", "hyprland")
+
+
+def _hyprland_start(self):
+    del self
+    log.info("Hyprland focus backend ready")
+
+
+# app-track only ships KWin/GNOME/X11 backends. Under Hyprland, xprop reports
+# 0x0 for native Wayland clients, so use hyprctl as the focus source instead.
+backends.X11Backend.name = "hyprland"
+backends.X11Backend.start = _hyprland_start
+backends.X11Backend.poll = _hyprland_poll
+
+from app_track.service import run
+
+asyncio.run(run())
