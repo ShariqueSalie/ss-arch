@@ -42,11 +42,17 @@ dest_for() {
     case "$1" in
         applications/*) printf '%s/%s' "$HOME/.local/share" "$1" ;;
         bin/*) printf '%s/%s' "$HOME/.local" "$1" ;;
+        salieos-utils/*) printf '%s/%s' "$HOME/.local/share" "$1" ;;
         systemd/*) printf '%s/%s' "$HOME/.config" "$1" ;;
         Desktop/*) printf '%s/%s' "$HOME" "$1" ;;
         *) printf '%s/%s' "$dest_prefix" "$1" ;;
     esac
 }
+
+# calamares/ is system installer config (/etc/calamares) plus its helper scripts.
+# It is tracked for reference/backup only; this user-level helper must not copy
+# it into ~/.config on a dotfiles pull.
+pathspec_skip=(:(exclude)calamares/*)
 
 if [[ ! -d "$profile" ]]; then
     echo "Live profile not found: $profile" >&2
@@ -67,10 +73,10 @@ changed=()
 removed=()
 while IFS= read -r -d '' path; do
     changed+=("$path")
-done < <(git -C "$repo" diff --name-only -z --diff-filter=ACMRTUXB "$old" "$new" -- "${pathspec[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
+done < <(git -C "$repo" diff --name-only -z --diff-filter=ACMRTUXB "$old" "$new" -- "${pathspec[@]}" "${pathspec_skip[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
 while IFS= read -r -d '' path; do
     removed+=("$path")
-done < <(git -C "$repo" diff --name-only -z --diff-filter=D "$old" "$new" -- "${pathspec[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
+done < <(git -C "$repo" diff --name-only -z --diff-filter=D "$old" "$new" -- "${pathspec[@]}" "${pathspec_skip[@]}" ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude).gitignore')
 
 if [[ ${#changed[@]} -eq 0 && ${#removed[@]} -eq 0 ]]; then
     echo "No live config files changed in this pull (only repo/misc files)."

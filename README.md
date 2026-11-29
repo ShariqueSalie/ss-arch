@@ -6,6 +6,7 @@ Contents mirror `~/.config`:
 
 - `applications/`, `autostart/`, `Desktop/` — Desktop entries (including Salie Utils)
 - `bin/` — User launchers that apply the SalieOS S icon in Utils and add a Hyprland focus backend for App Track
+- `salieos-utils/` — User-level SalieOS branding overlay for the packaged Enigmars Utils app
 - `systemd/user/` — User service overrides (App Track backend)
 - `hypr/` — Hyprland config, keybinds, window rules, scripts
 - `waybar/` — Waybar themes, modules and assets

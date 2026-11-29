@@ -1,9 +1,18 @@
 #!/usr/bin/python3
-"""Launch SalieOS Utils using the SalieOS S mark in the Welcome header."""
+"""Launch SalieOS Utils with SalieOS branding and the SalieOS S mark."""
+import os
 import sys
 from pathlib import Path
 
+OVERLAY = Path("/home/ss1/.local/share/salieos-utils")
+sys.path.insert(0, str(OVERLAY))
+os.environ["ENIGMARS_UTIL_DATA"] = str(OVERLAY / "data")
+
 from PySide6.QtGui import QIcon
+
+import branding_patch
+
+branding_patch.install()
 
 sys.path.insert(0, "/usr/lib/enigmars-utils")
 
