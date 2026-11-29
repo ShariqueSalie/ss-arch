@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+# Check if command exists
+_checkCommandExists() {
+    command -v "$1" &> /dev/null
+}
+
+echo ":: The script will install HyprMod."
+if gum confirm "Do you want to proceed?"; then
+    curl -LsSf https://raw.githubusercontent.com/BlueManCZ/hyprmod/main/install.sh | sh
+fi

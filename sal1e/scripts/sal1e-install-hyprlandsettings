@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+echo ":: The script will install the SAL1E Hyprland Settings app."
+echo ":: Please note: The app requires Flatpak."
+if gum confirm "Do you want to proceed?"; then
+    sal1e_app="com.sal1e.hyprlandsettings"
+    sal1e_app_repo="hyprland-settings"
+    echo ":: Installing $sal1e_app"
+    bash -c "$(curl -s https://raw.githubusercontent.com/mylinuxforwork/$sal1e_app_repo/master/setup.sh)"
+fi
