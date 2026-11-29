@@ -87,17 +87,17 @@ def _wrap_static(cls: type, name: str, cleaner) -> None:
     patched.__name__ = name
     patched.__qualname__ = f"{cls.__name__}.{name}"
     setattr(patched, _PATCHED, True)
-    setattr(cls, name, patched)
+    setattr(cls, name, staticmethod(patched))
 
 
 def install() -> None:
     from PySide6 import QtCore, QtGui, QtWidgets
 
-    # Application/window metadata.
+    # Application/window metadata (static Qt methods).
     for cls in (QtCore.QCoreApplication, QtGui.QGuiApplication):
-        _wrap(cls, "setApplicationName", display)
-        _wrap(cls, "setApplicationDisplayName", display)
-        _wrap(cls, "setOrganizationName", display)
+        _wrap_static(cls, "setApplicationName", display)
+        _wrap_static(cls, "setApplicationDisplayName", display)
+        _wrap_static(cls, "setOrganizationName", display)
 
     _wrap(QtWidgets.QWidget, "setWindowTitle", display)
     _wrap(QtWidgets.QWidget, "setToolTip", display)
