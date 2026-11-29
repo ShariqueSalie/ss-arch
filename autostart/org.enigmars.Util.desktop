@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Salie Utils
+Exec=/usr/local/bin/salieos-util-autostart
+Icon=salieos
+Terminal=false
+Categories=System;
+X-KDE-autostart-phase=1
+X-KDE-autostart-after=panel
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=KDE;
