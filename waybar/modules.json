@@ -54,12 +54,12 @@
     },
     "separate-outputs": true
   },
-  // SAL1E Welcome App
+  // SAL1E Settings button (was Welcome App)
   "custom/sal1e-welcome": {
-    "on-click": "qs ipc call sidebar toggle",
-    "on-click-right": "qs ipc call welcome toggle",
+    "on-click": "qs -p /home/ss1/.local/share/sal1e-dotfiles-settings/quickshell ipc call settings toggle",
+    "on-click-right": "qs -p /home/ss1/.local/share/sal1e-dotfiles-settings/quickshell ipc call settings toggle",
     "format": " ",
-    "tooltip-format": "Left: Open SAL1E Sidebar\nRight: Open SAL1E Welcome App"
+    "tooltip-format": "Open SAL1E Settings"
   },
   // Empty
   "custom/empty": {
@@ -125,7 +125,7 @@
   // Settings
   "custom/settings": {
     "format": "",
-    "on-click": "sleep 0.1 && sal1e-dotfiles-settings com.sali3.dotfiles",
+    "on-click": "sleep 0.1 && com.sal1e.dotfilessettings",
     "tooltip-format": "SAL1E Settings"
   },
   // Keybindings

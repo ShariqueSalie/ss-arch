@@ -29,12 +29,12 @@ hl.on("hyprland.start", function ()
     -- whose reload_waybar starts it once matugen has written the colors.
     -- Launching it here as well started waybar twice at login (#1904).
 
-    -- Start polkit agent: prefer hyprpolkitagent.service (its unit is
-    -- WantedBy=graphical-session.target, which Hyprland never activates,
-    -- so start it explicitly), falling back to
-    -- polkit-gnome-authentication-agent-1 where that unit doesn't exist.
-    -- Only one should run -- starting both means duplicate polkit auth
-    -- dialogs.
+    -- Start polkit agent: prefer hyprpolkitagent.service (Ubuntu, via
+    -- packages-ubuntu -- its unit is WantedBy=graphical-session.target,
+    -- which Hyprland never activates, so start it explicitly), falling
+    -- back to polkit-gnome-authentication-agent-1 where that unit
+    -- doesn't exist. Only one should run -- starting both means
+    -- duplicate polkit auth dialogs.
     hl.exec_cmd("systemctl --user start hyprpolkitagent.service 2>/dev/null || /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 || true")
 
     -- Restore wallpaper (skip for quickshell — handled inside sal1e-autostart)
@@ -53,28 +53,16 @@ hl.on("hyprland.start", function ()
     -- Load GTK settings
     hl.exec_cmd("~/.config/hypr/scripts/gtk.sh")
 
-    -- Swaync is D-Bus activated by swaync.service (BusName=org.freedesktop.Notifications).
-    -- Start it through systemd, not by running the binary directly: a direct
-    -- launch made every swaync-client call try to start a second instance,
-    -- which failed with "An instance is already running" and left the unit in
-    -- a failed/start-limit-hit state at login.
-    hl.exec_cmd("systemctl --user start swaync.service")
+    -- Start swaync -- skipped where D-Bus activation is already set up
+    -- (marker written by post-ubuntu.sh), since an explicit exec-once
+    -- there raced with it and lost with "already running!".
+    hl.exec_cmd("[ -f ~/.config/sal1e/.swaync-dbus-activated ] || swaync")
 
     -- Start hypridle
     hl.exec_cmd("hypridle")
 
-    -- Keep Emote resident so Ctrl+Super+E is instant; a cold flatpak launch
-    -- otherwise takes several seconds before the picker can be activated.
-    hl.exec_cmd("flatpak run com.tomjwatson.Emote")
-
     -- Load cliphist history
     hl.exec_cmd("wl-paste --watch cliphist store")
-
-    -- nm-applet and blueman: their systemd xdg-autostart units fire before
-    -- WAYLAND_DISPLAY and the tray host exist and exit immediately, so start
-    -- them here once the session (and the Quickshell tray) are up. The pgrep
-    -- guards keep a second instance from starting.
-    hl.exec_cmd("sh -c 'sleep 6; pgrep -x nm-applet >/dev/null || setsid nm-applet --indicator >/dev/null 2>&1 & pgrep -x blueman-applet >/dev/null || setsid blueman-applet >/dev/null 2>&1 &'")
 
     -- Start autostart cleanup
     hl.exec_cmd("~/.config/hypr/scripts/cleanup.sh")

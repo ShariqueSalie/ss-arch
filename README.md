@@ -12,4 +12,6 @@ Contents mirror `~/.config`:
 - `matugen/` — Color generation templates and hooks
 - `wallpapers/`, `wallpaper-cache.txt` — Wallpaper assets
 
-These are the restored `ss-dotfiles` configs with ML4W naming renamed to SAL1E.
+Do **not** sync this repo from `ss-dotfiles` — that project targets Fedora. This
+repo tracks the Ubuntu-adapted configuration that actually runs on this machine,
+with ML4W naming renamed to SAL1E.
