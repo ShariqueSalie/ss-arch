@@ -1,0 +1,36 @@
+---
+componentName:  salieos
+welcomeStyleCalamares:   true
+welcomeExpandingLogo:    true
+windowExpanding:         normal
+windowSize:              1000px,680px
+windowPlacement:         center
+
+strings:
+    productName:         SalieOS
+    shortProductName:    SalieOS
+    version:             Rolling
+    shortVersion:        rolling
+    versionedName:       SalieOS Rolling
+    shortVersionedName:  SalieOS
+    bootloaderEntryName: SalieOS
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+    productWallpaper:    "wallpaper.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   sidebarBackground:    "#000000"
+   sidebarText:          "#FFFFFF"
+   sidebarTextSelect:    "#00E5FF"
+   sidebarTextHighlight: "#7B2FFF"

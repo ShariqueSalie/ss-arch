@@ -15,6 +15,7 @@ Contents mirror `~/.config`:
 - `matugen/` — Color generation templates and hooks
 - `quickshell/` — Statusbar, Update Centre, sidebar and assets
 - `sal1e/scripts/` — SAL1E scripts, including the Update Centre backend
+- `calamares/` — SalieOS Calamares branding, module configs and installer scripts
 - `wallpapers/`, `wallpaper-cache.txt` — Wallpaper assets
 
 This repo is the source of truth for the desktop configuration on this machine.
