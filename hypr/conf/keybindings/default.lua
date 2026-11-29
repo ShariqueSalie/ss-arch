@@ -5,8 +5,6 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("~/.config/sal1e/settings/terminal.sh"), { description = "Open the terminal" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/sal1e/settings/browser.sh"), { description = "Open the browser" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("~/.config/sal1e/settings/filemanager"), { description = "Open the filemanager" })
-hl.bind(mainMod .. " + CTRL + E", hl.dsp.exec_cmd("~/.config/sal1e/settings/emojipicker.sh"), { description = "Open the emoji picker" })
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("~/.config/sal1e/settings/calculator.sh"), { description = "Open the calculator" })
 
 -- AZERTY keyboard layout setup
 -- On AZERTY the number row needs Shift, so Hyprland sees the unshifted
@@ -86,7 +84,7 @@ hl.bind(mainMod .. " + ALT + F", hl.dsp.exec_cmd("~/.config/hypr/scripts/screens
 hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --instant-area"), { description = "Take an instant area screenshot and and save it" })
 hl.bind(mainMod .. " + SHIFT + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh --instant-area-copy"), { description = "Take an instant area screenshot and copy it to the clipboard" })
 hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("~/.config/hypr/scripts/text-extractor.sh"), { description = "Extract text from an area" })
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("sal1e-powermenu toggle"), { description = "Start Power Menu" })
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-power-menu"), { description = "Start Power Menu" })
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-wallpaper-app --carousel"), { description = "Open wallpaper carousel" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-wallpaper-app --random"), { description = "Change the wallpaper" })
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-wallpaper-app"), { description = "Open wallpaper selector" })
@@ -100,6 +98,10 @@ hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1
 hl.bind(mainMod .. " + CTRL + D", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-toggle-dock"), { description = "Toggle Dock" })
 hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-toggle-dock-autohide"), { description = "Toggle Dock Autohide" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/loadconfig.sh"), { description = "Reload hyprland config" })
+-- Restart the Quickshell desktop (starting any component that is down) and
+-- NetworkManager. Ported from the dwm-s control centre.
+hl.bind(mainMod .. " + CTRL + SHIFT + R", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-restart-quickshell"), { description = "Restart the Quickshell desktop" })
+hl.bind(mainMod .. " + CTRL + SHIFT + N", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-restart-network"), { description = "Restart NetworkManager" })
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-cliphist"), { description = "Open clipboard manager" })
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd("~/.config/waybar/themeswitcher.sh"), { description = "Open waybar theme switcher" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-toggle-theme"), { description = "Toggle between light and dark mode" })
@@ -108,13 +110,19 @@ hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("qs ipc call calendar toggle")
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call statusbar focus"), { description = "Expand statusbar and focus it for keyboard navigation" })
 hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd("~/.config/hypr/scripts/gamemode.sh"), { description = "Toggle game mode" })
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-power -l"), { description = "Lock Screen" })
+
+-- Power button: open the SAL1E power menu instead of letting systemd-logind
+-- shut the machine down. setup/_powerkey.sh sets HandlePowerKey=ignore.
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-power-menu"), { locked = true, description = "Open power menu" })
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("~/.config/sal1e/scripts/sal1e-toggle-hyprsunset"), { description = "Toggle Hyprsunset" })
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs -p ~/.local/share/quickshell-overview ipc call overview toggle"), { description = "Open Select Window Menu" })
 hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd("~/.config/sal1e/themes/themes.sh"), { description = "Open theme switcher" })
 
 -- Hypr App Switcher
-hl.bind("ALT + Tab",         hl.dsp.exec_cmd("qs -p ~/.local/share/hypr-app-switcher ipc call app-switcher next"), { description = "Switch applications on active workspace" })
-hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("qs -p ~/.local/share/hypr-app-switcher ipc call app-switcher prev"), { description = "Switch applications on active workspace (backwards)" })
+-- next/prev only preview the selection; the wrapper commits it (release) after
+-- a short pause, otherwise ALT+Tab opens the HUD but never moves focus.
+hl.bind("ALT + Tab",         hl.dsp.exec_cmd("~/.config/hypr/scripts/app-switcher-step.sh next"), { description = "Switch applications on active workspace" })
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("~/.config/hypr/scripts/app-switcher-step.sh prev"), { description = "Switch applications on active workspace (backwards)" })
 
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("scratchpad"), { description = "Toggle special workspace scratchpad" })
