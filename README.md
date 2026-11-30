@@ -16,7 +16,7 @@ Contents mirror `~/.config`:
 - `matugen/` — Color generation templates and hooks
 - `quickshell/` — Statusbar, Update Centre, sidebar and assets
 - `sal1e/scripts/` — SAL1E scripts, including the Update Centre backend
-- `calamares/` — SalieOS Calamares branding, module configs and installer scripts
+- `calamares/` — SalieOS Calamares branding, module configs and installer scripts; new users default to Hyprland and CUPS is not enabled
 - `sddm/` — root-owned Breeze greeter override using the dwm-s login wallpaper; apply with `sudo bash sddm/apply-sddm-wallpaper.sh`
 - `wallpapers/`, `wallpaper-cache.txt` — Wallpaper assets
 

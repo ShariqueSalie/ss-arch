@@ -86,6 +86,14 @@ CursorTheme=breeze_cursors
 DisplayServer=wayland
 SDDM
 
+# New users land in Hyprland instead of Plasma on first login.
+install -d -m 755 /etc/skel
+cat >/etc/skel/.dmrc <<'DMRC'
+[Desktop]
+Session=hyprland
+DMRC
+chmod 644 /etc/skel/.dmrc
+
 # UFW
 if command -v ufw >/dev/null 2>&1; then
   ufw --force reset || true
