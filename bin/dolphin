@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Dolphin is a KDE app. On Hyprland the qt6ct platform theme gives it a light
+# palette, so force KDE's platform theme and keep the dark SalieOS colors.
+export QT_QPA_PLATFORMTHEME=kde
+exec /usr/bin/dolphin "$@"
