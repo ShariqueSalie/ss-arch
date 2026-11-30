@@ -21,5 +21,4 @@ Contents mirror `~/.config`:
 - `wallpapers/`, `wallpaper-cache.txt` — Wallpaper assets
 
 This repo is the source of truth for the desktop configuration on this machine.
-Do **not** sync it from `ss-dotfiles` or other projects — ML4W naming is renamed
-to SAL1E here.
+
