@@ -17,7 +17,7 @@ Contents mirror `~/.config`:
 - `quickshell/` — Statusbar, Update Centre, sidebar and assets
 - `sal1e/scripts/` — SAL1E scripts, including the Update Centre backend
 - `calamares/` — SalieOS Calamares branding, module configs and installer scripts
-- `sddm/` — root-owned Breeze greeter theme overrides (SalieOS login wallpaper)
+- `sddm/` — root-owned Breeze greeter override using the dwm-s login wallpaper; apply with `sudo bash sddm/apply-sddm-wallpaper.sh`
 - `wallpapers/`, `wallpaper-cache.txt` — Wallpaper assets
 
 This repo is the source of truth for the desktop configuration on this machine.
