@@ -9,12 +9,17 @@ hl.on("hyprland.start", function ()
         f:close()
     end
 
-    -- Export variables to systemd
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    -- Export variables to systemd and D-Bus activation so portals get a
+    -- complete Wayland environment even before their units are activated.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS")
+
+    -- Hyprland does not activate graphical-session.target by default. Several
+    -- portal units are ordered After it, so bring it up explicitly.
+    hl.exec_cmd("systemctl --user start graphical-session.target")
 
     -- Restart portals so they catch the environment
-    hl.exec_cmd("systemctl --user stop xdg-desktop-portal xdg-desktop-portal-hyprland")
-    hl.exec_cmd("systemctl --user start xdg-desktop-portal-hyprland xdg-desktop-portal")
+    hl.exec_cmd("systemctl --user stop xdg-document-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal")
+    hl.exec_cmd("systemctl --user start xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal xdg-document-portal")
 
     -- awww daemon
     hl.exec_cmd("awww-daemon")
