@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-OVERLAY = Path("/home/ss1/.local/share/salieos-utils")
+OVERLAY = Path.home() / ".local/share/salieos-utils"
 sys.path.insert(0, str(OVERLAY))
 os.environ["ENIGMARS_UTIL_DATA"] = str(OVERLAY / "data")
 
