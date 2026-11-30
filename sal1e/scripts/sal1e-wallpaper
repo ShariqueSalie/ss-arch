@@ -129,6 +129,23 @@ run_matugen() {
 }
 
 reload_waybar() {
+    local settings_dir="$HOME/.config/sal1e/settings"
+    local statusbar="quickshell"
+
+    if [ -f "$settings_dir/statusbar" ]; then
+        statusbar=$(tr -d '[:space:]' < "$settings_dir/statusbar")
+    fi
+    # An explicit disable marker always wins over the statusbar setting.
+    [ -e "$settings_dir/waybar-disabled" ] && statusbar="quickshell"
+
+    if [ "$statusbar" != "waybar" ]; then
+        if pgrep -x waybar >/dev/null; then
+            info "Waybar is not selected; stopping stray waybar"
+            killall waybar || true
+        fi
+        return
+    fi
+
     if pgrep -x waybar >/dev/null; then
         info "Waybar is currently running."
         killall waybar || true

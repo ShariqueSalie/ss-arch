@@ -19,7 +19,23 @@ if [[ -d /etc/skel && -d /home/live ]]; then
     fi
   done
   chown -R live:live /home/live
+
+  # Plasma desktop icons need an executable, trusted .desktop file.
+  if [[ -f /home/live/Desktop/install-salieos.desktop ]]; then
+    chmod 755 /home/live/Desktop/install-salieos.desktop
+    if command -v runuser >/dev/null 2>&1; then
+      runuser -u live -- gio set /home/live/Desktop/install-salieos.desktop metadata::trusted true 2>/dev/null || true
+    elif command -v gio >/dev/null 2>&1; then
+      gio set /home/live/Desktop/install-salieos.desktop metadata::trusted true 2>/dev/null || true
+    fi
+  fi
 fi
+
+# Quickshell is the only statusbar in the live session.
+mkdir -p /home/live/.config/sal1e/settings
+printf 'quickshell\n' > /home/live/.config/sal1e/settings/statusbar
+: > /home/live/.config/sal1e/settings/waybar-disabled
+chown -R live:live /home/live/.config/sal1e/settings
 
 # SDDM autologin for the live session.
 mkdir -p /etc/sddm.conf.d

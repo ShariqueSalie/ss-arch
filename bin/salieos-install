@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Launch the Calamares installer from the live user with a complete GUI env.
+set -uo pipefail
+
+log_dir="$HOME/.local/state/salieos"
+log_file="$log_dir/install-salieos.log"
+mkdir -p "$log_dir"
+
+{
+  printf '\n== %s ==\n' "$(date -Is)"
+  printf 'DISPLAY=%s WAYLAND_DISPLAY=%s XDG_SESSION_TYPE=%s\n' \
+    "${DISPLAY:-}" "${WAYLAND_DISPLAY:-}" "${XDG_SESSION_TYPE:-}"
+} >>"$log_file" 2>&1
+
+if sudo env \
+  DISPLAY="${DISPLAY:-}" \
+  WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+  XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+  DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}" \
+  XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}" \
+  XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-${XDG_CURRENT_DESKTOP:-Hyprland}}" \
+  XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}" \
+  QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-kde}" \
+  /usr/bin/calamares >>"$log_file" 2>&1
+then
+  exit 0
+fi
+
+status=$?
+{
+  printf 'calamares exited with status %s; log: %s\n' "$status" "$log_file"
+} >>"$log_file" 2>&1
+command -v notify-send >/dev/null 2>&1 &&
+  notify-send -a "Install SalieOS" "Installer failed (exit $status)" "See $log_file" 2>/dev/null || true
+printf 'Install SalieOS failed (exit %s). See %s\n' "$status" "$log_file" >&2
+exit "$status"
