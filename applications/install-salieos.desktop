@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install SalieOS
+GenericName=System Installer
+Comment=Install SalieOS on your computer
+Exec=sh -c "pkexec calamares"
+TryExec=calamares
+Icon=salieos
+Terminal=false
+Categories=System;Settings;
+Keywords=install;calamares;setup;
+StartupNotify=true
