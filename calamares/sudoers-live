@@ -1,0 +1,3 @@
+# Live session only — removed / overridden on install by Calamares.
+# SETENV lets the Install icon preserve the Wayland/Qt GUI environment.
+live ALL=(ALL) NOPASSWD: SETENV: ALL
