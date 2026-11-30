@@ -50,9 +50,10 @@ dest_for() {
 }
 
 # calamares/ is system installer config (/etc/calamares) plus its helper scripts.
-# It is tracked for reference/backup only; this user-level helper must not copy
-# it into ~/.config on a dotfiles pull.
-pathspec_skip=(:(exclude)calamares/*)
+# sddm/ is root-owned greeter theme config (/usr/share/sddm/themes).
+# They are tracked for reference/backup only; this user-level helper must not
+# copy them into ~/.config on a dotfiles pull.
+pathspec_skip=(:(exclude)calamares/* :(exclude)sddm/*)
 
 if [[ ! -d "$profile" ]]; then
     echo "Live profile not found: $profile" >&2
